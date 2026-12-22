@@ -88,11 +88,11 @@ def main() -> None:
 
     actor = normalize(args.target)
     if not actor:
-        tk.fail("error", f"Gecersiz Bluesky handle / DID: {args.target}")
+        tk.fail("error", f"Invalid Bluesky handle / DID: {args.target}")
 
     prof = get_profile(actor)
     if not prof or not prof.get("did"):
-        tk.fail("not_found", f"Bluesky hesabi bulunamadi: {actor}")
+        tk.fail("not_found", f"Bluesky account not found: {actor}")
 
     did = prof["did"]
     handle = prof.get("handle") or actor
@@ -197,4 +197,4 @@ if __name__ == "__main__":
     except tk.HttpError as e:
         tk.fail("rate_limited" if e.status in (429, 503) else "error", f"Bluesky: {e}")
     except Exception as e:  # noqa: BLE001
-        tk.fail("error", f"Bluesky araci beklenmedik hata: {e}")
+        tk.fail("error", f"Bluesky tool: unexpected error: {e}")

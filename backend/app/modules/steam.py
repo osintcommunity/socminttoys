@@ -23,7 +23,7 @@ class SteamAdapter(PlatformAdapter):
     def classify(self, raw: str) -> tuple[str, str]:
         t = (raw or "").strip().rstrip("/")
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
         m = re.search(r"steamcommunity\.com/profiles/(\d{17})", t)
         if m:
             return ("id64", m.group(1))
@@ -34,7 +34,7 @@ class SteamAdapter(PlatformAdapter):
             return ("id64", t)
         t = t.lstrip("@")
         if not re.match(r"^[A-Za-z0-9_\-]{2,64}$", t):
-            raise ValueError(f"Gecersiz Steam hedefi: {raw}")
+            raise ValueError(f"Invalid Steam target: {raw}")
         return ("vanity", t)
 
     async def scan(self, target_type: str, value: str) -> dict[str, Any]:

@@ -47,7 +47,7 @@ def main() -> None:
     args = ap.parse_args()
     parsed = parse_target(args.target)
     if not parsed:
-        tk.fail("not_found", f"Gecersiz Keybase hedefi: {args.target}")
+        tk.fail("not_found", f"Invalid Keybase target: {args.target}")
     field, value = parsed
 
     try:
@@ -57,7 +57,7 @@ def main() -> None:
     them = [u for u in ((data or {}).get("them") or []) if u]
     st = (data or {}).get("status") or {}
     if not them:
-        tk.fail("not_found", f"Keybase kullanicisi bulunamadi ({field}={value}): {st.get('desc') or st.get('name') or ''}".strip())
+        tk.fail("not_found", f"Keybase user not found ({field}={value}): {st.get('desc') or st.get('name') or ''}".strip())
     u = them[0]
 
     basics = u.get("basics") or {}

@@ -23,17 +23,17 @@ class BlueskyAdapter(PlatformAdapter):
     def classify(self, raw: str) -> tuple[str, str]:
         t = (raw or "").strip()
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
         m = re.search(r"bsky\.app/profile/([^/?#\s]+)", t, re.I)
         if m:
             t = m.group(1)
         t = t.strip("/").lstrip("@")
         if t.startswith("did:"):
             if not re.match(r"^did:[a-z0-9]+:[A-Za-z0-9._%-]+$", t):
-                raise ValueError(f"Gecersiz Bluesky DID: {raw}")
+                raise ValueError(f"Invalid Bluesky DID: {raw}")
             return ("did", t)
         if not re.match(r"^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$", t):
-            raise ValueError(f"Gecersiz Bluesky handle: {raw}")
+            raise ValueError(f"Invalid Bluesky handle: {raw}")
         return ("handle", t.lower())
 
     async def scan(self, target_type: str, value: str) -> dict[str, Any]:

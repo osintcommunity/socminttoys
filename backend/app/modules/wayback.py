@@ -23,10 +23,10 @@ class WaybackAdapter(PlatformAdapter):
     def classify(self, raw: str) -> tuple[str, str]:
         t = (raw or "").strip()
         if not t or " " in t:
-            raise ValueError("Bos veya gecersiz input")
+            raise ValueError("Empty or invalid input")
         bare = re.sub(r"^https?://", "", t, flags=re.I).rstrip("/")
         if not re.match(r"^[A-Za-z0-9.\-]+\.[A-Za-z]{2,}(?::\d+)?(/.*)?$", bare):
-            raise ValueError(f"Gecersiz URL / alan adi: {raw}")
+            raise ValueError(f"Invalid URL / domain: {raw}")
         return ("domain" if "/" not in bare else "url", bare)
 
     async def scan(self, target_type: str, value: str) -> dict[str, Any]:

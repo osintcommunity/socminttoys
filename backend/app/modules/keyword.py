@@ -22,7 +22,7 @@ class KeywordAdapter(PlatformAdapter):
     def classify(self, raw: str) -> tuple[str, str]:
         t = (raw or "").strip()
         if not t:
-            raise ValueError("Bos arama sorgusu")
+            raise ValueError("Empty search query")
         if len(t) > 200:
             raise ValueError("Arama sorgusu cok uzun")
         return ("keyword", t)

@@ -56,10 +56,10 @@ def fetch_real(handle: str, want: int) -> dict:
         title = (r or {}).get("title") or (errs[0].get("detail") if errs else "")
         low = str(title).lower()
         if "not found" in low or (errs and errs[0].get("title") == "Not Found Error"):
-            tk.fail("not_found", f"X hesabi bulunamadi: @{handle}")
+            tk.fail("not_found", f"X account not found: @{handle}")
         if "unauthor" in low or "401" in low:
-            tk.fail("error", "X API: token gecersiz veya yetkisiz (X_BEARER_TOKEN kontrol edin).")
-        tk.fail("error", f"X API: {title or 'kullanici alinamadi'}")
+            tk.fail("error", "X API: invalid or unauthorized token (check X_BEARER_TOKEN).")
+        tk.fail("error", f"X API: {title or 'could not get the user'}")
 
     u = r["data"]
     pm = u.get("public_metrics") or {}
@@ -88,7 +88,7 @@ def fetch_real(handle: str, want: int) -> dict:
                 "url": f"https://x.com/{handle}/status/{tw.get('id')}", "lang": tw.get("lang"),
             })
     elif tr and (tr.get("errors") or tr.get("title")):
-        tw_err = (tr.get("title") or "gonderiler alinamadi")  # plan tweet okumaya izin vermiyor olabilir
+        tw_err = (tr.get("title") or "could not read posts")  # plan tweet okumaya izin vermiyor olabilir
 
     # Bahsetme / etiket / alan adi topla (bio + tweetler)
     men, tags, doms = Counter(), Counter(), Counter()
@@ -190,7 +190,7 @@ def main() -> None:
     args = ap.parse_args()
     handle = parse_target(args.target)
     if not handle:
-        tk.fail("not_found", f"Gecersiz X kullanici adi: {args.target}")
+        tk.fail("not_found", f"Invalid X username: {args.target}")
 
     if os.environ.get("X_BEARER_TOKEN"):
         try:

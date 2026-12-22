@@ -54,7 +54,7 @@ def _age_days(iso: str | None) -> int | None:
 def analyze(login: str, token: str, cid: str) -> dict:
     users = helix("users", token, cid, login=login).get("data") or []
     if not users:
-        tk.fail("not_found", f"Twitch kanali bulunamadi: {login}")
+        tk.fail("not_found", f"Twitch channel not found: {login}")
     u = users[0]
     uid = u["id"]
     ch = (helix("channels", token, cid, broadcaster_id=uid).get("data") or [{}])[0]
@@ -108,7 +108,7 @@ def main() -> None:
     args = ap.parse_args()
     login = normalize(args.target)
     if not login:
-        tk.fail("error", f"Gecersiz Twitch kullanici adi: {args.target}")
+        tk.fail("error", f"Invalid Twitch username: {args.target}")
 
     cid = os.environ.get("TWITCH_CLIENT_ID")
     secret = os.environ.get("TWITCH_CLIENT_SECRET")
@@ -120,7 +120,7 @@ def main() -> None:
         result = analyze(login, token, cid)
     except tk.HttpError as e:
         if e.status in (401, 403):
-            tk.fail("error", f"Twitch anahtari gecersiz/yetkisiz: {e}")
+            tk.fail("error", f"Twitch key invalid or unauthorized: {e}")
         tk.fail("rate_limited" if e.status in (429, 503) else "error", f"Twitch: {e}")
     tk.emit(result)
 
@@ -131,4 +131,4 @@ if __name__ == "__main__":
     except SystemExit:
         raise
     except Exception as e:  # noqa: BLE001
-        tk.fail("error", f"Twitch araci beklenmedik hata: {e}")
+        tk.fail("error", f"Twitch tool: unexpected error: {e}")

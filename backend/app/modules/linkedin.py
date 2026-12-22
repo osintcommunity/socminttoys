@@ -24,17 +24,17 @@ class LinkedInAdapter(PlatformAdapter):
     def classify(self, raw: str) -> tuple[str, str]:
         t = (raw or "").strip()
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
         m = re.search(r"linkedin\.com/(?:mwlite/)?(in|company|school)/([^/?#\s]+)", t, re.I)
         if m:
             if m.group(1).lower() != "in":
                 raise ValueError("Sadece kisi profilleri (linkedin.com/in/...) destekleniyor")
             t = m.group(2)
         elif "/" in t or " " in t:
-            raise ValueError(f"Gecersiz LinkedIn profil adresi: {raw}")
+            raise ValueError(f"Invalid LinkedIn profile URL: {raw}")
         t = t.strip("/").lstrip("@")
         if not re.match(r"^[A-Za-z0-9\-_%.]{2,100}$", t):
-            raise ValueError(f"Gecersiz LinkedIn profil adresi: {raw}")
+            raise ValueError(f"Invalid LinkedIn profile URL: {raw}")
         return ("profile", t)
 
     async def scan(self, target_type: str, value: str) -> dict[str, Any]:

@@ -336,7 +336,7 @@ def main() -> None:
 
     slug = normalize(args.target)
     if not slug:
-        tk.fail("error", f"Gecersiz LinkedIn profil adresi: {args.target}")
+        tk.fail("error", f"Invalid LinkedIn profile URL: {args.target}")
     url = f"https://www.linkedin.com/in/{slug}"
 
     live = {"source": "live", "status": "skipped", "url": url} if args.no_live else fetch_live(slug)
@@ -352,16 +352,16 @@ def main() -> None:
     ordered = ok_snaps + ([live] if live.get("status") == "ok" else [])
     if not ordered:
         if live.get("status") == "not_found" and not rows:
-            tk.fail("not_found", f"LinkedIn profili bulunamadi: {slug}")
+            tk.fail("not_found", f"LinkedIn profile not found: {slug}")
         if live.get("status") == "error" and arch_err:
-            tk.fail("error", "LinkedIn ve Wayback Machine'e erisilemedi (ag / proxy)")
+            tk.fail("error", "Could not reach LinkedIn or the Wayback Machine (network or proxy)")
         if arch_err and "HTTP 0" not in arch_err:
             tk.fail("rate_limited", arch_err)
         if live.get("status") == "error":
-            tk.fail("error", "LinkedIn'e erisilemedi ve Wayback Machine'de okunabilir kopya yok")
-        tk.fail("private", "LinkedIn giris duvari dondurdu ve Wayback Machine'de okunabilir kopya yok"
+            tk.fail("error", "LinkedIn could not be reached and the Wayback Machine has no readable copy")
+        tk.fail("private", "LinkedIn returned a login wall and the Wayback Machine has no readable copy"
                 if live.get("status") in ("blocked", "empty") else
-                f"LinkedIn profili icin okunabilir kaynak yok: {slug}")
+                f"No readable source for the LinkedIn profile: {slug}")
 
     best = ordered[-1]
     bp = best["profile"]
@@ -417,4 +417,4 @@ if __name__ == "__main__":
     except tk.HttpError as e:
         tk.fail("rate_limited" if e.status in (429, 503) else "error", f"LinkedIn: {e}")
     except Exception as e:  # noqa: BLE001 - araç asla traceback'le çökmesin; adapter JSON bekliyor
-        tk.fail("error", f"LinkedIn aracı beklenmedik hata: {e}")
+        tk.fail("error", f"LinkedIn tool: unexpected error: {e}")

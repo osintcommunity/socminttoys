@@ -35,7 +35,7 @@ class StackExchangeAdapter(PlatformAdapter):
     def classify(self, raw: str) -> tuple[str, str]:
         t = (raw or "").strip()
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
         m = re.search(r"https?://([A-Za-z0-9.\-]+)/users/(-?\d+)", t)
         if m:
             return ("id", f"{site_key(m.group(1))}:{m.group(2)}")
@@ -45,7 +45,7 @@ class StackExchangeAdapter(PlatformAdapter):
         if t.isdigit():
             return ("id", f"stackoverflow:{t}")
         if len(t) < 2 or len(t) > 60:
-            raise ValueError(f"Gecersiz hedef: {raw}")
+            raise ValueError(f"Invalid target: {raw}")
         return ("name", t)
 
     async def scan(self, target_type: str, value: str) -> dict[str, Any]:

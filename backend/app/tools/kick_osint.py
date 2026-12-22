@@ -35,24 +35,24 @@ def main() -> None:
     args = ap.parse_args()
     slug = normalize(args.target)
     if not slug:
-        tk.fail("error", f"Gecersiz Kick kullanici adi: {args.target}")
+        tk.fail("error", f"Invalid Kick username: {args.target}")
 
     try:
         r = tk.get(f"{API}/{slug}", headers={"Accept": "application/json"}, retries=2, allow=(403, 404, 429, 503))
     except tk.HttpError as e:
-        tk.fail("error", f"Kick'e erisilemedi: {e}")
+        tk.fail("error", f"Could not reach Kick: {e}")
     if r.status_code in (403, 503):
-        tk.fail("private", "Kick Cloudflare korumasi istegi engelledi (oturumsuz okunamadi)")
+        tk.fail("private", "Kick Cloudflare protection blocked the request")
     if r.status_code == 404:
-        tk.fail("not_found", f"Kick kanali bulunamadi: {slug}")
+        tk.fail("not_found", f"Kick channel not found: {slug}")
     if r.status_code == 429:
         tk.fail("rate_limited", "Kick hiz siniri")
     try:
         d = r.json() or {}
     except ValueError:
-        tk.fail("private", "Kick beklenen JSON yerine Cloudflare sayfasi dondurdu (engellendi)")
+        tk.fail("private", "Kick returned a Cloudflare page instead of JSON (blocked)")
     if not d or not d.get("id"):
-        tk.fail("not_found", f"Kick kanali bulunamadi: {slug}")
+        tk.fail("not_found", f"Kick channel not found: {slug}")
 
     u = d.get("user") or {}
     live = d.get("livestream") or None
@@ -92,4 +92,4 @@ if __name__ == "__main__":
     except SystemExit:
         raise
     except Exception as e:  # noqa: BLE001
-        tk.fail("error", f"Kick araci beklenmedik hata: {e}")
+        tk.fail("error", f"Kick tool: unexpected error: {e}")

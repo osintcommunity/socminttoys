@@ -24,18 +24,18 @@ class GitLabAdapter(PlatformAdapter):
     def classify(self, raw: str) -> tuple[str, str]:
         t = (raw or "").strip().rstrip("/")
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
         if re.match(r"^https?://", t):
             u = urlparse(t)
             parts = [p for p in u.path.split("/") if p and p != "-"]
             if parts and parts[0] == "users":
                 parts = parts[1:]
             if not parts:
-                raise ValueError("URL'de kullanici adi yok")
+                raise ValueError("No username in the URL")
             return ("url", f"{u.scheme}://{u.netloc}/{parts[0]}")
         t = re.sub(r"^gitlab\.com/", "", t).lstrip("@")
         if not re.match(r"^[A-Za-z0-9_.\-]{1,255}$", t):
-            raise ValueError(f"Gecersiz GitLab kullanici adi: {raw}")
+            raise ValueError(f"Invalid GitLab username: {raw}")
         return ("username", t)
 
     async def scan(self, target_type: str, value: str) -> dict[str, Any]:
@@ -102,5 +102,5 @@ class GitLabGraphConverter:
         return g.export()
 
 
-router = make_router("gitlab", GitLabAdapter, ["gitlab-bot", "https://gitlab.com/gitlab-bot", "https://git.kurum.local/kullanici"],
+router = make_router("gitlab", GitLabAdapter, ["gitlab-bot", "https://gitlab.com/gitlab-bot", "https://git.example.org/user"],
                      input_types=["username", "url"], requires_env=["GITLAB_TOKEN (opsiyonel)"])

@@ -37,7 +37,7 @@ def classify(raw: str) -> tuple[str, str] | None:
 def fetch_invite(code: str) -> dict:
     r = tk.get(f"{API}/invites/{code}", params={"with_counts": "true", "with_expiration": "true"}, allow=(404, 403, 429))
     if r.status_code == 404:
-        tk.fail("not_found", f"Discord daveti bulunamadi / suresi dolmus: {code}")
+        tk.fail("not_found", f"Discord invite not found or expired: {code}")
     if r.status_code == 429:
         tk.fail("rate_limited", "Discord hiz siniri")
     if r.status_code >= 400:
@@ -71,7 +71,7 @@ def fetch_widget(guild_id: str, soft: bool = False) -> dict | None:
         if soft:
             return {"enabled": False, "reason": f"HTTP {r.status_code}"}
         if r.status_code in (403, 404):
-            tk.fail("private", "Sunucu widget'i kapali veya bulunamadi (yalnizca widget acik sunucular okunabilir)")
+            tk.fail("private", "Server widget is off or missing (only servers with the widget on can be read)")
         tk.fail("error", f"Discord widget: HTTP {r.status_code}")
     d = r.json() or {}
     return {
@@ -89,7 +89,7 @@ def main() -> None:
     args = ap.parse_args()
     c = classify(args.target)
     if not c:
-        tk.fail("error", f"Gecersiz Discord daveti veya sunucu ID'si: {args.target}")
+        tk.fail("error", f"Invalid Discord invite or server ID: {args.target}")
     kind, val = c
     if kind == "invite":
         tk.emit(fetch_invite(val))
@@ -108,4 +108,4 @@ if __name__ == "__main__":
     except tk.HttpError as e:
         tk.fail("rate_limited" if e.status in (429, 503) else "error", f"Discord: {e}")
     except Exception as e:  # noqa: BLE001
-        tk.fail("error", f"Discord araci beklenmedik hata: {e}")
+        tk.fail("error", f"Discord tool: unexpected error: {e}")

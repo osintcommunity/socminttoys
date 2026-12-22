@@ -146,7 +146,7 @@ class YouTubeAdapter(PlatformAdapter):
         """
         t = (raw or "").strip().rstrip("/")
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
 
         # Channel ID (UC...)
         if re.match(r"^UC[A-Za-z0-9_\-]{22}$", t):
@@ -170,7 +170,7 @@ class YouTubeAdapter(PlatformAdapter):
         # @handle or bare name
         clean = t.lstrip("@").strip()
         if not re.match(r"^[A-Za-z0-9_.\-]{2,30}$", clean):
-            raise ValueError(f"Gecersiz YouTube hedefi: {raw}")
+            raise ValueError(f"Invalid YouTube target: {raw}")
         return ("handle", "@" + clean)
 
     async def scan(
@@ -205,17 +205,17 @@ class YouTubeAdapter(PlatformAdapter):
             msg = str(e).lower()
             if "api key" in msg or "403" in msg or "quota" in msg:
                 raise RuntimeError(
-                    f"YouTube API key hatasi: .env'de YOUTUBE_API_KEY dolu mu? "
-                    f"Quota asildi olabilir. Detay: {e}"
+                    f"YouTube API key error: check YOUTUBE_API_KEY in Settings. "
+                    f"The quota may be used up. Details: {e}"
                 )
             if "channel not found" in msg or "not found" in msg:
-                raise LookupError(f"YouTube kanali bulunamadi: {value}")
+                raise LookupError(f"YouTube channel not found: {value}")
             raise
 
         # Compare mode array doner
         if isinstance(result, list):
             if not result:
-                raise LookupError(f"YouTube: hicbir kanal bulunamadi")
+                raise LookupError(f"YouTube: no channel found")
             return {
                 "target": result[0].get("target", value),
                 "channel_id": result[0].get("channel_id"),
@@ -232,7 +232,7 @@ class YouTubeAdapter(PlatformAdapter):
             raise RuntimeError(result["error"])
 
         if not result.get("channel_id"):
-            raise LookupError(f"YouTube kanali bulunamadi: {value}")
+            raise LookupError(f"YouTube channel not found: {value}")
 
         try:
             validated = YouTubeResult.model_validate(result)
@@ -519,7 +519,7 @@ def yt_scan(req: YouTubeScanRequest) -> JobCreated:
                 item["video_count"] = t.video_count
             classified.append(item)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=f"Gecersiz input '{t.raw}': {e}")
+            raise HTTPException(status_code=400, detail=f"Invalid input '{t.raw}': {e}")
 
     task = celery_app.send_task("scan_platform_targets", args=["youtube", classified])
 

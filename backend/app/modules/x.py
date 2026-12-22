@@ -24,13 +24,13 @@ class XAdapter(PlatformAdapter):
     def classify(self, raw: str) -> tuple[str, str]:
         t = (raw or "").strip()
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
         m = re.search(r"(?:twitter|x)\.com/(?!intent|share|home|search|hashtag|i/)([A-Za-z0-9_]{1,15})", t)
         if m:
             return ("username", m.group(1))
         t = t.lstrip("@")
         if not re.match(r"^[A-Za-z0-9_]{1,15}$", t):
-            raise ValueError(f"Gecersiz X kullanici adi: {raw}")
+            raise ValueError(f"Invalid X username: {raw}")
         return ("username", t)
 
     async def scan(self, target_type: str, value: str) -> dict[str, Any]:

@@ -42,7 +42,7 @@ def main() -> None:
     args = ap.parse_args()
     parsed = parse_target(args.target)
     if not parsed:
-        tk.fail("not_found", f"Gecersiz GitLab hedefi: {args.target}")
+        tk.fail("not_found", f"Invalid GitLab target: {args.target}")
     base, username = parsed
     A = f"{base}/api/v4"
 
@@ -52,7 +52,7 @@ def main() -> None:
     try:
         found = j("/users", username=username) or []
         if not found:
-            tk.fail("not_found", f"GitLab kullanicisi bulunamadi: {username} ({base})")
+            tk.fail("not_found", f"GitLab user not found: {username} ({base})")
         uid = found[0]["id"]
         u = j(f"/users/{uid}") or found[0]
         projects = j(f"/users/{uid}/projects", per_page=100, order_by="last_activity_at") or []

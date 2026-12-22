@@ -143,7 +143,7 @@ def make_router(platform: str, adapter_factory: Callable, examples: list[str], m
             try:
                 tt, v = adapter.classify(t.raw)
             except ValueError as e:
-                raise HTTPException(status_code=400, detail=f"Gecersiz input '{t.raw}': {e}")
+                raise HTTPException(status_code=400, detail=f"Invalid input '{t.raw}': {e}")
             classified.append({"raw": t.raw, "type": tt, "value": v})
         task = celery_app.send_task("scan_platform_targets", args=[platform, classified])
         from app.routers.jobs import register_job

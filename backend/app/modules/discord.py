@@ -23,7 +23,7 @@ class DiscordAdapter(PlatformAdapter):
     def classify(self, raw: str) -> tuple[str, str]:
         t = (raw or "").strip()
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
         m = re.search(r"(?:discord\.gg|discord(?:app)?\.com/invite)/([A-Za-z0-9\-]+)", t, re.I)
         if m:
             return ("invite", m.group(1))
@@ -31,7 +31,7 @@ class DiscordAdapter(PlatformAdapter):
             return ("guild", t)
         if re.match(r"^[A-Za-z0-9\-]{2,25}$", t):
             return ("invite", t)
-        raise ValueError(f"Gecersiz Discord daveti veya sunucu ID'si: {raw}")
+        raise ValueError(f"Invalid Discord invite or server ID: {raw}")
 
     async def scan(self, target_type: str, value: str) -> dict[str, Any]:
         result = await self._run_tool(target_type, value, [value], timeout=60)

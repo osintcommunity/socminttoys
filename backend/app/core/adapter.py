@@ -266,7 +266,7 @@ class PlatformAdapter(ABC):
 
         script_path = TOOLS_DIR / script_name
         if not script_path.exists():
-            raise RuntimeError(f"Tool bulunamadi: {script_path}")
+            raise RuntimeError(f"Tool not found: {script_path}")
 
         full_env = os.environ.copy()
         full_env.update(env)
@@ -300,7 +300,7 @@ class PlatformAdapter(ABC):
 
         out_file = Path(output_path)
         if not out_file.exists() or out_file.stat().st_size == 0:
-            raise RuntimeError(f"Tool output bos/yok: {output_path}")
+            raise RuntimeError(f"Tool output empty or missing: {output_path}")
         try:
             result = _json.loads(out_file.read_text(encoding="utf-8"))
         except _json.JSONDecodeError as e:
@@ -308,7 +308,7 @@ class PlatformAdapter(ABC):
 
         if isinstance(result, list):
             if not result:
-                raise LookupError("Tool bos list dondu")
+                raise LookupError("Tool returned an empty list")
             result = result[0]
         return result
 
@@ -321,7 +321,7 @@ class PlatformAdapter(ABC):
 
         script_path = TOOLS_DIR / script_name
         if not script_path.exists():
-            raise RuntimeError(f"Tool bulunamadi: {script_path}")
+            raise RuntimeError(f"Tool not found: {script_path}")
 
         full_env = os.environ.copy()
         full_env.update(env)
@@ -356,7 +356,7 @@ class PlatformAdapter(ABC):
         # Glob ile output dosyasini bul
         matches = sorted(cwd.glob(output_pattern), key=lambda p: p.stat().st_mtime, reverse=True)
         if not matches:
-            raise RuntimeError(f"Tool output bulunamadi (pattern={output_pattern})")
+            raise RuntimeError(f"Tool output not found (pattern={output_pattern})")
 
         out_file = matches[0]
         try:
@@ -367,7 +367,7 @@ class PlatformAdapter(ABC):
         # Coklu sonuclar listesi gelirse
         if isinstance(result, list):
             if not result:
-                raise LookupError("Tool bos list dondu")
+                raise LookupError("Tool returned an empty list")
             # Reddit tool'u: tek hedef varsa dict, coklu ise list doner.
             # Tek eleman -> dict. Birden fazla eleman (TikTok/YouTube karsilastirma
             # modu) -> list olarak birak; moduller bu durumu 'profiles' ile isler.

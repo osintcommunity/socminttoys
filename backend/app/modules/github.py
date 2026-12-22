@@ -131,7 +131,7 @@ class GithubAdapter(PlatformAdapter):
         """
         t = raw.strip()
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
 
         # URL - scheme var/yok
         url_match = re.search(
@@ -178,7 +178,7 @@ class GithubAdapter(PlatformAdapter):
                 if str(fe).startswith("rate_limited"):
                     raise RuntimeError(f"rate_limit: {fe}")
                 raise RuntimeError(f"GitHub: {fe}")
-            raise LookupError(f"GitHub kullanicisi bulunamadi: {value}")
+            raise LookupError(f"GitHub user not found: {value}")
 
         # Pydantic validation - schema uymayan field'lar duserse log'a yazar
         try:
@@ -459,7 +459,7 @@ def github_scan(req: GithubScanRequest) -> JobCreated:
             target_type, value = adapter.classify(t.raw)
             classified.append({"raw": t.raw, "type": target_type, "value": value})
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=f"Gecersiz input '{t.raw}': {e}")
+            raise HTTPException(status_code=400, detail=f"Invalid input '{t.raw}': {e}")
 
     # Celery dispatch - generic task
     task = celery_app.send_task(

@@ -89,7 +89,7 @@ def _public_host(url: str) -> bool:
 @router.get("/socmint/avatar-hash")
 async def avatar_hash(url: str = Query(..., min_length=8, max_length=2000)) -> dict[str, Any]:
     if not re.match(r"^https?://", url):
-        raise HTTPException(status_code=400, detail="Gecersiz URL")
+        raise HTTPException(status_code=400, detail="Invalid URL")
     key = "avatar:" + hashlib.sha1(url.encode()).hexdigest()
     cached = await cache.get(key)
     if cached:
@@ -295,21 +295,21 @@ def create_watch(req: WatchCreate) -> dict[str, Any]:
 def patch_watch(wid: int, req: WatchPatch) -> dict[str, Any]:
     w = watch.update_watch(wid, enabled=req.enabled, interval_hours=req.interval_hours)
     if not w:
-        raise HTTPException(status_code=404, detail="İzleme bulunamadı")
+        raise HTTPException(status_code=404, detail="Watch not found")
     return w
 
 
 @router.delete("/watches/{wid}")
 def delete_watch(wid: int) -> dict[str, Any]:
     if not watch.delete_watch(wid):
-        raise HTTPException(status_code=404, detail="İzleme bulunamadı")
+        raise HTTPException(status_code=404, detail="Watch not found")
     return {"deleted": True}
 
 
 @router.post("/watches/{wid}/run")
 async def run_now(wid: int) -> dict[str, Any]:
     if not watch.get_watch(wid):
-        raise HTTPException(status_code=404, detail="İzleme bulunamadı")
+        raise HTTPException(status_code=404, detail="Watch not found")
     w = await asyncio.to_thread(watch.run_watch, wid)
     return w
 

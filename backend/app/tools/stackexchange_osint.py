@@ -64,7 +64,7 @@ def call(path: str, **params):
         if name in ("throttle_violation",) or data.get("error_id") == 502:
             tk.fail("rate_limited", f"Stack Exchange kota/hiz siniri: {data.get('error_message')}")
         if data.get("error_id") in (400,) and "site" in (data.get("error_message") or "").lower():
-            tk.fail("not_found", f"Gecersiz site: {data.get('error_message')}")
+            tk.fail("not_found", f"Invalid site: {data.get('error_message')}")
         raise tk.HttpError(data.get("error_id"), path, data.get("error_message") or name)
     _quota["remaining"] = data.get("quota_remaining", _quota["remaining"])
     if data.get("backoff"):
@@ -80,7 +80,7 @@ def main() -> None:
     args = ap.parse_args()
     parsed = parse_target(args.target, args.site)
     if not parsed:
-        tk.fail("not_found", f"Gecersiz hedef: {args.target}")
+        tk.fail("not_found", f"Invalid target: {args.target}")
     site, kind, value = parsed
 
     try:
@@ -89,12 +89,12 @@ def main() -> None:
         if kind == "name":
             res = call("/users", site=site, inname=value, sort="reputation", order="desc", pagesize=10).get("items") or []
             if not res:
-                tk.fail("not_found", f"{site} sitesinde '{value}' adli kullanici bulunamadi")
+                tk.fail("not_found", f"{site}: no user named '{value}'")
             candidates = [{"user_id": x.get("user_id"), "display_name": x.get("display_name"), "reputation": x.get("reputation"), "link": x.get("link")} for x in res]
             value = str(res[0]["user_id"])
         items = call(f"/users/{value}", site=site, filter=flt).get("items") or []
         if not items:
-            tk.fail("not_found", f"Stack Exchange kullanicisi bulunamadi: {site}/{value}")
+            tk.fail("not_found", f"Stack Exchange user not found: {site}/{value}")
         u = items[0]
         network = []
         if u.get("account_id"):

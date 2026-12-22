@@ -184,7 +184,7 @@ class MastoAdapter(PlatformAdapter):
         """
         t = (raw or "").strip().rstrip("/").strip("<>\"'")
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
 
         # URL form: https://instance/@user
         m = re.match(
@@ -210,7 +210,7 @@ class MastoAdapter(PlatformAdapter):
         if re.match(r"^[A-Za-z0-9_]{1,30}$", u):
             return ("username", u)
 
-        raise ValueError(f"Gecersiz Mastodon input: {raw}")
+        raise ValueError(f"Invalid Mastodon input: {raw}")
 
     # ─── scan: subprocess calistir (tool -o ile dosyaya yazar) ───
     async def scan(self, target_type: str, value: str) -> dict[str, Any]:
@@ -250,17 +250,17 @@ class MastoAdapter(PlatformAdapter):
 
         # Instance scan sonucu bos mu?
         if target_type == "instance" and not result.get("instance_info"):
-            raise LookupError(f"Instance bulunamadi: {value}")
+            raise LookupError(f"Instance not found: {value}")
 
         # Qualified scan - targeted_account yok ama username_scan var mi?
         if (target_type == "qualified"
                 and not result.get("targeted_account")
                 and not result.get("username_scan")):
-            raise LookupError(f"Hesap bulunamadi: {value}")
+            raise LookupError(f"Account not found: {value}")
 
         # Username scan - hic hit yoksa
         if target_type == "username" and not result.get("username_scan"):
-            raise LookupError(f"Kullanici hicbir instance'ta bulunamadi: {value}")
+            raise LookupError(f"User not found on any instance: {value}")
 
         # Pydantic validation - schema uymazsa raw don
         try:
@@ -615,7 +615,7 @@ def masto_scan(req: MastoScanRequest) -> JobCreated:
             target_type, value = adapter.classify(t.raw)
             classified.append({"raw": t.raw, "type": target_type, "value": value})
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=f"Gecersiz input '{t.raw}': {e}")
+            raise HTTPException(status_code=400, detail=f"Invalid input '{t.raw}': {e}")
 
     task = celery_app.send_task("scan_platform_targets", args=["mastodon", classified])
 

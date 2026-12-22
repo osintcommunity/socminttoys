@@ -26,7 +26,7 @@ class KeybaseAdapter(PlatformAdapter):
     def classify(self, raw: str) -> tuple[str, str]:
         t = (raw or "").strip().rstrip("/")
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
         m = re.search(r"keybase\.io/([A-Za-z0-9_]{2,16})", t, re.I)
         if m:
             return ("username", m.group(1))
@@ -35,7 +35,7 @@ class KeybaseAdapter(PlatformAdapter):
             return (m.group(1).lower(), m.group(2).lstrip("@"))
         t = t.lstrip("@")
         if not re.match(r"^[A-Za-z0-9_]{2,16}$", t):
-            raise ValueError(f"Gecersiz Keybase hedefi: {raw}")
+            raise ValueError(f"Invalid Keybase target: {raw}")
         return ("username", t)
 
     async def scan(self, target_type: str, value: str) -> dict[str, Any]:

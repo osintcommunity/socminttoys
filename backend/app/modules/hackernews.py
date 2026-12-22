@@ -22,13 +22,13 @@ class HackerNewsAdapter(PlatformAdapter):
     def classify(self, raw: str) -> tuple[str, str]:
         t = (raw or "").strip()
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
         m = re.search(r"news\.ycombinator\.com/user\?id=([A-Za-z0-9_\-]{2,15})", t)
         if m:
             return ("username", m.group(1))
         t = t.lstrip("@")
         if not re.match(r"^[A-Za-z0-9_\-]{2,15}$", t):
-            raise ValueError(f"Gecersiz Hacker News kullanici adi: {raw}")
+            raise ValueError(f"Invalid Hacker News username: {raw}")
         return ("username", t)
 
     async def scan(self, target_type: str, value: str) -> dict[str, Any]:

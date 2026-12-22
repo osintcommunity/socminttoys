@@ -139,7 +139,7 @@ def export_case(case_id: str):
             f"Title:   {case['title']}\n"
             f"Target:  {case['target']}\n"
             f"Exported: {case['updated_at']}\n\n"
-            f"Ice aktarmak icin: SOCMINT Toys > Vakalar > Ice aktar\n"
+            f"To import: SOCMINT Toys > Cases > Import\n"
         )
     buf.seek(0)
 

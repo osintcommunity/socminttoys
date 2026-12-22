@@ -138,7 +138,7 @@ def main() -> None:
     args = ap.parse_args()
     parsed = parse_target(args.target)
     if not parsed:
-        tk.fail("not_found", f"Gecersiz Steam hedefi: {args.target}")
+        tk.fail("not_found", f"Invalid Steam target: {args.target}")
     kind, value = parsed
 
     try:
@@ -151,7 +151,7 @@ def main() -> None:
         if pub and not id64:
             id64 = pub["steamid"]
         if not id64:
-            tk.fail("not_found", f"Steam profili bulunamadi: {value}")
+            tk.fail("not_found", f"Steam profile not found: {value}")
 
         out = {"steamid": id64, "profile_url": f"{COMM}/profiles/{id64}", "source": "api" if KEY else "public", **(pub or {})}
         out["steamid"] = id64
@@ -199,7 +199,7 @@ def main() -> None:
         out["summary_emails"] = tk.find_emails(text)
         out["summary_socials"] = tk.find_socials(text)
         if not pub and not KEY:
-            tk.fail("not_found", f"Steam profili okunamadi: {value}")
+            tk.fail("not_found", f"Steam profile could not be read: {value}")
     except tk.HttpError as e:
         tk.fail("rate_limited" if e.status == 429 else "error", f"Steam: {e}")
     tk.emit(out)

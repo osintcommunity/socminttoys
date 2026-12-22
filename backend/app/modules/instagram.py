@@ -38,13 +38,13 @@ class InstagramAdapter(PlatformAdapter):
     def classify(self, raw: str) -> tuple[str, str]:
         t = (raw or "").strip()
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
         m = re.search(r"instagram\.com/([^/?#\s]+)", t, re.I)
         if m:
             t = m.group(1)
         t = t.strip("/").lstrip("@").split("?")[0]
         if not re.match(r"^[A-Za-z0-9._]{1,30}$", t):
-            raise ValueError(f"Gecersiz Instagram kullanici adi: {raw}")
+            raise ValueError(f"Invalid Instagram username: {raw}")
         return ("username", t)
 
     async def scan(self, target_type: str, value: str) -> dict[str, Any]:
@@ -166,7 +166,7 @@ async def instagram_card_png(username: str):
 
     script = TOOLS_DIR / "instagram_osint.py"
     if not script.exists():
-        raise HTTPException(status_code=500, detail="Instagram tool bulunamadi")
+        raise HTTPException(status_code=500, detail="Instagram tool not found")
 
     with tempfile.TemporaryDirectory(prefix="ig_card_") as tmp:
         png = Path(tmp) / f"instagram_card_{clean}.png"
@@ -178,7 +178,7 @@ async def instagram_card_png(username: str):
             _, err = await asyncio.wait_for(proc.communicate(), timeout=60)
         except asyncio.TimeoutError:
             proc.kill(); await proc.wait()
-            raise HTTPException(status_code=504, detail="Kart zaman asimi")
+            raise HTTPException(status_code=504, detail="Card timed out")
         if proc.returncode != 0 or not png.exists():
             raise HTTPException(status_code=500, detail=f"Kart uretilemedi: {err.decode('utf-8', 'replace')[:200]}")
         return Response(content=png.read_bytes(), media_type="image/png",

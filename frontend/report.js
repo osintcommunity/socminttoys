@@ -171,7 +171,7 @@
         </table></div>
       <h3>${esc(t('Özet'))}</h3>
       <table class="t"><tr><th>#</th><th>Platform</th><th>${esc(t('Girdi'))}</th><th>${esc(t('Durum'))}</th><th>${esc(t('Tarih'))}</th></tr>
-        ${scans.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(SOC.PLATFORMS[s.platform].name)}</td><td><code>${esc(s.raw)}</code></td><td>${esc(STATUS[s.status] || s.status)}${s.error ? ` <span class="muted">— ${esc(String(s.error).slice(0, 120))}</span>` : ''}</td><td>${dt(s.at)}</td></tr>`).join('')}
+        ${scans.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(SOC.PLATFORMS[s.platform].name)}</td><td><code>${esc(s.raw)}</code></td><td>${esc(STATUS[s.status] || s.status)}${s.error ? ` <span class="muted">— ${esc(I18N.err(String(s.error)).slice(0, 120))}</span>` : ''}</td><td>${dt(s.at)}</td></tr>`).join('')}
       </table>
       <p class="muted">${esc([t('{n} başarılı tarama', { n: ok.length }), t('{n} varlık', { n: merged.nodes.length }), t('{n} ilişki', { n: merged.edges.length }), t('{n} taramalar arası ortak varlık', { n: matches.length })].join(' · '))}</p>
       ${notes ? `<h3>${esc(t('Analist notları'))}</h3><div class="notes">${esc(notes)}</div>` : ''}

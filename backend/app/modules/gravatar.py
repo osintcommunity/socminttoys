@@ -23,7 +23,7 @@ class GravatarAdapter(PlatformAdapter):
     def classify(self, raw: str) -> tuple[str, str]:
         t = (raw or "").strip()
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
         m = re.search(r"gravatar\.com/([A-Za-z0-9._\-]+)", t, re.I)
         if m and m.group(1).lower() not in ("avatar", "profile"):
             t = m.group(1)
@@ -33,7 +33,7 @@ class GravatarAdapter(PlatformAdapter):
             return ("hash", t.lower())
         t = t.lstrip("@")
         if not re.match(r"^[A-Za-z0-9._\-]{2,64}$", t):
-            raise ValueError(f"Gecersiz Gravatar hedefi: {raw}")
+            raise ValueError(f"Invalid Gravatar target: {raw}")
         return ("username", t)
 
     async def scan(self, target_type: str, value: str) -> dict[str, Any]:

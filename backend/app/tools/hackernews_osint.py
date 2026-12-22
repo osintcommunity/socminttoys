@@ -35,12 +35,12 @@ def main() -> None:
     args = ap.parse_args()
     user = parse_target(args.target)
     if not user:
-        tk.fail("not_found", f"Gecersiz HN kullanici adi: {args.target}")
+        tk.fail("not_found", f"Invalid HN username: {args.target}")
 
     try:
         prof = tk.get_json(f"{FB}/user/{user}.json")
         if not prof:
-            tk.fail("not_found", f"Hacker News kullanicisi bulunamadi: {user}")
+            tk.fail("not_found", f"Hacker News user not found: {user}")
         hits, page = [], 0
         want = max(20, min(args.items, 1000))
         while len(hits) < want:

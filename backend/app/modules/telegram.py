@@ -23,13 +23,13 @@ class TelegramAdapter(PlatformAdapter):
     def classify(self, raw: str) -> tuple[str, str]:
         t = (raw or "").strip().rstrip("/")
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
         m = re.search(r"(?:t\.me|telegram\.me|telegram\.dog)/(?:s/)?([A-Za-z0-9_]{4,32})", t, re.I)
         if m:
             return ("username", m.group(1))
         t = t.lstrip("@")
         if not re.match(r"^[A-Za-z][A-Za-z0-9_]{3,31}$", t):
-            raise ValueError(f"Gecersiz Telegram kullanici adi: {raw}")
+            raise ValueError(f"Invalid Telegram username: {raw}")
         return ("username", t)
 
     async def scan(self, target_type: str, value: str) -> dict[str, Any]:

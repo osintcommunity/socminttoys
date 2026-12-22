@@ -150,7 +150,7 @@ class RedditAdapter(PlatformAdapter):
         """
         t = (raw or "").strip().rstrip("/")
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
 
         # Subreddit URL (herhangi subdomain)
         m = re.search(r"reddit\.com/r/([A-Za-z0-9_]+)", t, re.I)
@@ -181,7 +181,7 @@ class RedditAdapter(PlatformAdapter):
         if re.match(r"^[A-Za-z0-9_\-]{3,20}$", t):
             return ("user", t)
 
-        raise ValueError(f"Gecersiz Reddit input: {raw}")
+        raise ValueError(f"Invalid Reddit input: {raw}")
 
     async def scan(self, target_type: str, value: str) -> dict[str, Any]:
         if target_type not in ("user", "subreddit"):
@@ -490,7 +490,7 @@ def reddit_scan(req: RedditScanRequest) -> JobCreated:
             target_type, value = adapter.classify(t.raw)
             classified.append({"raw": t.raw, "type": target_type, "value": value})
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=f"Gecersiz input '{t.raw}': {e}")
+            raise HTTPException(status_code=400, detail=f"Invalid input '{t.raw}': {e}")
 
     task = celery_app.send_task("scan_platform_targets", args=["reddit", classified])
 

@@ -30,7 +30,7 @@ def register_job(job_id: str, platform: str, target_count: int) -> None:
 def get_job_status(job_id: str) -> dict[str, Any]:
     job = job_store.get(job_id)
     if not job:
-        raise HTTPException(status_code=404, detail="Job bulunamadi")
+        raise HTTPException(status_code=404, detail="Job not found")
     total = job["target_count"] or 1
     return {
         "job_id": job_id,

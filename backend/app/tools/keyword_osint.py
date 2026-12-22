@@ -232,7 +232,7 @@ def main() -> None:
     args = ap.parse_args()
     q = (args.target or "").strip()
     if not q or len(q) > 200:
-        tk.fail("error", f"Gecersiz arama sorgusu: {args.target}")
+        tk.fail("error", f"Invalid arama sorgusu: {args.target}")
     limit = max(10, min(args.limit, 150))
 
     posts = (search_bluesky(q, limit) + search_reddit(q, limit)
@@ -240,7 +240,7 @@ def main() -> None:
     web, web_engine = ([], None) if args.no_web else search_web(q, min(50, limit))
     web_by_platform = Counter(w["platform"] for w in web)
     if not posts and not web:
-        tk.fail("not_found", f"'{q}' icin herkese acik gonderi/sayfa bulunamadi")
+        tk.fail("not_found", f"'{q}' : no public posts or pages found")
 
     authors, htags, langs, hd, dd = Counter(), Counter(), Counter(), {f"{h:02d}": 0 for h in range(24)}, {str(i): 0 for i in range(7)}
     by_platform = Counter()
@@ -284,4 +284,4 @@ if __name__ == "__main__":
     except tk.HttpError as e:
         tk.fail("rate_limited" if e.status in (429, 503) else "error", f"Arama: {e}")
     except Exception as e:  # noqa: BLE001
-        tk.fail("error", f"Arama araci beklenmedik hata: {e}")
+        tk.fail("error", f"Search tool: unexpected error: {e}")

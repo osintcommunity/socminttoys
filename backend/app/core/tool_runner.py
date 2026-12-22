@@ -70,7 +70,7 @@ class ToolNotFound(ToolError):
 
 
 class ToolTimeout(ToolError):
-    """Tool timeout suresi icinde bitmedi."""
+    """Tool timeout suresi did not finish in time."""
     pass
 
 
@@ -88,7 +88,7 @@ class ToolBadJson(ToolError):
     def __init__(self, stdout: str, parse_error: str):
         self.stdout = stdout
         self.parse_error = parse_error
-        super().__init__(f"JSON parse hatasi: {parse_error}")
+        super().__init__(f"JSON parse error: {parse_error}")
 
 
 async def run_tool(
@@ -119,7 +119,7 @@ async def run_tool(
     """
     script_path = TOOLS_DIR / script
     if not script_path.exists():
-        raise ToolNotFound(f"Tool bulunamadi: {script_path}")
+        raise ToolNotFound(f"Tool not found: {script_path}")
 
     # Env - mevcut env + tool'a ozel env
     full_env = os.environ.copy()
@@ -160,7 +160,7 @@ async def run_tool(
             logger.warning(f"[tool] {script} SIGTERM'e yanit vermedi - SIGKILL")
             _kill_process_group(proc, sig=signal.SIGKILL)
             await proc.wait()
-        raise ToolTimeout(f"{script} {timeout}s icinde bitmedi")
+        raise ToolTimeout(f"{script} {timeout}s did not finish in time")
 
     stdout = stdout_bytes.decode("utf-8", errors="replace")
     stderr = stderr_bytes.decode("utf-8", errors="replace")

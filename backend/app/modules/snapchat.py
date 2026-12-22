@@ -177,7 +177,7 @@ class SnapAdapter(PlatformAdapter):
         """
         t = (raw or "").strip().rstrip("/")
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
 
         # URL /add/username
         m = re.search(r"snapchat\.com/add/([A-Za-z0-9._\-]+)", t, re.I)
@@ -195,7 +195,7 @@ class SnapAdapter(PlatformAdapter):
         t = t.strip()
 
         if not re.match(r"^[A-Za-z0-9._\-]{3,32}$", t):
-            raise ValueError(f"Gecersiz Snapchat username: {raw}")
+            raise ValueError(f"Invalid Snapchat username: {raw}")
 
         return ("username", t)
 
@@ -221,7 +221,7 @@ class SnapAdapter(PlatformAdapter):
         # Tool is_public=false veya account_information boş ise not-found
         acc_info = result.get("account_information") or {}
         if not acc_info.get("username"):
-            raise LookupError(f"Snapchat hesabi bulunamadi: {value}")
+            raise LookupError(f"Snapchat account not found: {value}")
         if acc_info.get("is_public") is False:
             # Private hesaplar icin de info doner ama icerik sinirli
             # Schema'yi tutarli tutmak icin exception atmayiz, data ile devam
@@ -417,7 +417,7 @@ def snap_scan(req: SnapScanRequest) -> JobCreated:
             target_type, value = adapter.classify(t.raw)
             classified.append({"raw": t.raw, "type": target_type, "value": value})
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=f"Gecersiz input '{t.raw}': {e}")
+            raise HTTPException(status_code=400, detail=f"Invalid input '{t.raw}': {e}")
 
     task = celery_app.send_task("scan_platform_targets", args=["snapchat", classified])
 
@@ -477,7 +477,7 @@ async def snap_heatmap_png(username: str):
 
         script_path = TOOLS_DIR / "snap_osint.py"
         if not script_path.exists():
-            raise HTTPException(status_code=500, detail="Snap tool bulunamadi")
+            raise HTTPException(status_code=500, detail="Snap tool not found")
 
         proc = await asyncio.create_subprocess_exec(
             _sys.executable, "-u", str(script_path),
@@ -501,7 +501,7 @@ async def snap_heatmap_png(username: str):
             raise HTTPException(status_code=500, detail=f"Heatmap uretilemedi: {err}")
 
         if not png_path.exists():
-            raise HTTPException(status_code=404, detail="Heatmap PNG olusturulamadi (muhtemelen hesap boş / upload yok)")
+            raise HTTPException(status_code=404, detail="Could not build the heatmap PNG (the account probably has no uploads)")
 
         png_bytes = png_path.read_bytes()
 

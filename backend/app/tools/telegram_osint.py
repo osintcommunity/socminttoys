@@ -206,15 +206,15 @@ def main() -> None:
 
     username = parse_target(args.target)
     if not username:
-        tk.fail("not_found", f"Gecersiz Telegram kullanici adi: {args.target}")
+        tk.fail("not_found", f"Invalid Telegram username: {args.target}")
 
     try:
         r = tk.get(f"https://t.me/{username}", allow=(404,))
     except tk.HttpError as e:
-        tk.fail("rate_limited" if e.status == 429 else "error", f"t.me erisilemedi: {e}")
+        tk.fail("rate_limited" if e.status == 429 else "error", f"Could not reach t.me: {e}")
     card = parse_card(r.text, username) if r.status_code == 200 else None
     if not card:
-        tk.fail("not_found", f"Telegram hesabi bulunamadi: @{username}")
+        tk.fail("not_found", f"Telegram account not found: @{username}")
 
     posts, counters = [], {}
     if card["kind"] in ("channel", "group") or card["has_preview"]:

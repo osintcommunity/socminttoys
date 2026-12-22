@@ -134,7 +134,7 @@ class TikTokAdapter(PlatformAdapter):
         """
         t = (raw or "").strip().rstrip("/")
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
 
         # URL form
         m = re.search(r"tiktok\.com/@([^/?&#\s]+)", t, re.I)
@@ -146,7 +146,7 @@ class TikTokAdapter(PlatformAdapter):
 
         # TikTok username: 2-24 karakter, alphanumeric + . _
         if not re.match(r"^[A-Za-z0-9._]{2,24}$", username):
-            raise ValueError(f"Gecersiz TikTok username: {raw}")
+            raise ValueError(f"Invalid TikTok username: {raw}")
 
         return ("username", username)
 
@@ -184,15 +184,15 @@ class TikTokAdapter(PlatformAdapter):
             if ("blocked" in msg or "rate-limit" in msg or "rate limit" in msg
                     or "captcha" in msg or "429" in msg or "bot-block" in msg):
                 raise RuntimeError(
-                    f"rate_limit: TikTok su an istegi engelledi (bot-block/rate-limit): {value}. "
-                    f"Birkac dakika sonra tekrar tarayin."
+                    f"rate_limit: TikTok is blocking the request right now (bot block or rate limit): {value}. "
+                    f"Scan again in a few minutes."
                 )
             # Gercekten olmayan / erisilemeyen hesap
             if ("not found" in msg or "does not exist" in msg or "hesap yok" in msg
                     or "bulunamadi" in msg or "no profiles" in msg):
                 raise LookupError(
-                    f"TikTok hesabi bulunamadi: {value}. "
-                    f"(Yanlis kullanici adi veya kaldirilmis hesap olabilir)"
+                    f"TikTok account not found: {value}. "
+                    f"(wrong username or a removed account)"
                 )
             raise
 
@@ -200,7 +200,7 @@ class TikTokAdapter(PlatformAdapter):
         # Frontend tek obje bekliyor, compare ise 'profiles' array'i ile return.
         if isinstance(result, list):
             if not result:
-                raise LookupError(f"TikTok: hicbir profil bulunamadi")
+                raise LookupError(f"TikTok: no profile found")
             return {
                 "username": result[0].get("username"),
                 "compare_mode": True,
@@ -209,7 +209,7 @@ class TikTokAdapter(PlatformAdapter):
             }
 
         if not result.get("username"):
-            raise LookupError(f"TikTok hesabi bulunamadi: {value}")
+            raise LookupError(f"TikTok account not found: {value}")
 
         try:
             validated = TikTokProfile.model_validate(result)
@@ -414,7 +414,7 @@ def tiktok_scan(req: TikTokScanRequest) -> JobCreated:
                 item["video_count"] = t.video_count
             classified.append(item)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=f"Gecersiz input '{t.raw}': {e}")
+            raise HTTPException(status_code=400, detail=f"Invalid input '{t.raw}': {e}")
 
     task = celery_app.send_task("scan_platform_targets", args=["tiktok", classified])
 
@@ -465,7 +465,7 @@ async def tiktok_growth_png(username: str):
         tmpdir_path = Path(tmpdir)
         script_path = TOOLS_DIR / "tiktok_osint.py"
         if not script_path.exists():
-            raise HTTPException(status_code=500, detail="TikTok tool bulunamadi")
+            raise HTTPException(status_code=500, detail="TikTok tool not found")
 
         proc = await asyncio.create_subprocess_exec(
             _sys.executable, "-u", str(script_path), clean, "--videos", "5",

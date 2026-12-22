@@ -173,7 +173,7 @@ def _fetch_user_info_once(session: requests.Session, username: str) -> dict:
         headers=page_headers(), timeout=20
     )
     if resp.status_code == 404:
-        raise LookupError(f"@{username}: hesap yok (404).")
+        raise LookupError(f"@{username}: account does not exist (404).")
     if resp.status_code == 429:
         raise BlockedError(f"@{username}: rate-limit (429).")
     resp.raise_for_status()
@@ -184,19 +184,19 @@ def _fetch_user_info_once(session: requests.Session, username: str) -> dict:
     )
     if not m:
         # Script yoksa TikTok bot-block/captcha veriyor demektir (hesabin yoklugu degil)
-        raise BlockedError(f"@{username}: profil HTML'i alinamadi (bot-block/captcha olabilir).")
+        raise BlockedError(f"@{username}: could not get the profile HTML (bot block or captcha).")
 
     data = json.loads(m.group(1))
     detail = data.get("__DEFAULT_SCOPE__", {}).get("webapp.user-detail", {})
     status = detail.get("statusCode")
     if status in _TT_NOT_FOUND_CODES:
-        raise LookupError(f"@{username}: hesap bulunamadi (statusCode={status}).")
+        raise LookupError(f"@{username}: account not found (statusCode={status}).")
     ui = detail.get("userInfo", {})
     if not ui:
         # statusCode 0 ama userInfo bos -> genelde block; degilse yine yok say
         if status not in (0, None):
-            raise LookupError(f"@{username}: hesap bulunamadi (statusCode={status}).")
-        raise BlockedError(f"@{username}: userInfo bos (bot-block olabilir).")
+            raise LookupError(f"@{username}: account not found (statusCode={status}).")
+        raise BlockedError(f"@{username}: empty userInfo (probably a bot block).")
     return ui
 
 
@@ -220,7 +220,7 @@ def fetch_user_info(session: requests.Session, username: str, retries: int = 2) 
                     session.get("https://www.tiktok.com/", headers=page_headers(), timeout=12)
                 except Exception:
                     pass
-    raise BlockedError(str(last) if last else f"@{username}: erisilemedi.")
+    raise BlockedError(str(last) if last else f"@{username}: could not be reached.")
 
 
 def fetch_video_items(session: requests.Session, sec_uid: str,

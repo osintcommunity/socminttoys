@@ -158,13 +158,13 @@
         S.scans.filter(s => s.jobId === jobId).forEach(s => {
           const r = j.results[s.idx];
           if (r && s.status === 'running') {
-            Object.assign(s, { status: r.status, value: r.value, type: r.type, data: r.data, graph: r.graph, error: r.error, duration: r.duration_ms, evidence: r.evidence });
+            Object.assign(s, { status: r.status, value: r.value, type: r.type, data: r.data, graph: r.graph, error: r.error && I18N.err(r.error), duration: r.duration_ms, evidence: r.evidence });
             changed = true;
             if (!s.quiet) toast(r.status === 'ok' ? t('{target} tamamlandı', { target: scanLabel(s) }) : `${scanLabel(s)}: ${STATUS[r.status]?.[1] || r.status}`, r.status === 'ok' ? 'ok' : 'err');
           }
         });
         if (j.status === 'failure') {
-          S.scans.filter(s => s.jobId === jobId && s.status === 'running').forEach(s => { s.status = 'error'; s.error = j.error || t('İş başarısız'); });
+          S.scans.filter(s => s.jobId === jobId && s.status === 'running').forEach(s => { s.status = 'error'; s.error = (j.error && I18N.err(j.error)) || t('İş başarısız'); });
           changed = true;
         }
         if (changed) {

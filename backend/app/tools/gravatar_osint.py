@@ -93,7 +93,7 @@ def main() -> None:
         tk.fail("rate_limited" if e.status == 429 else "error", f"Gravatar: {e}")
 
     if not prof and not legacy and not has_avatar:
-        tk.fail("not_found", f"Gravatar kaydi bulunamadi: {value}")
+        tk.fail("not_found", f"Gravatar profile not found: {value}")
 
     p, l = prof or {}, legacy or {}
     accounts = []

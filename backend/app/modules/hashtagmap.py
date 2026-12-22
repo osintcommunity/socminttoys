@@ -24,9 +24,9 @@ class HashtagMapAdapter(PlatformAdapter):
     def classify(self, raw: str) -> tuple[str, str]:
         t = (raw or "").strip().lstrip("#").strip()
         if not t or " " in t:
-            raise ValueError(f"Gecersiz hashtag: {raw}")
+            raise ValueError(f"Invalid hashtag: {raw}")
         if not re.match(r"^[\w][\w]{0,138}$", t, re.UNICODE):
-            raise ValueError(f"Gecersiz hashtag: {raw}")
+            raise ValueError(f"Invalid hashtag: {raw}")
         return ("hashtag", t)
 
     async def scan(self, target_type: str, value: str) -> dict[str, Any]:

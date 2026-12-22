@@ -70,7 +70,7 @@ def _ig_items(api, tag: str, want: int) -> list:
 def ig_collect(token: str, tag: str, want: int) -> dict:
     api = ig_client(token)
     if not api:
-        return {"error": "hikerapi paketi kurulu degil"}
+        return {"error": "the hikerapi package is not installed"}
     items = _ig_items(api, tag, want)
     geo, cohash, authors, times = {}, Counter(), Counter(), []
     for p in items:
@@ -218,7 +218,7 @@ def main() -> None:
 
     tag = normalize(args.target)
     if not tag:
-        tk.fail("error", f"Gecersiz hashtag: {args.target}")
+        tk.fail("error", f"Invalid hashtag: {args.target}")
     want = max(10, min(args.posts, 500))
 
     token = os.environ.get("HIKERAPI_TOKEN") or os.environ.get("HIKER_API_KEY")
@@ -254,7 +254,7 @@ def main() -> None:
 
     total_posts = ig.get("posts", 0) + bs.get("posts", 0) + ms.get("posts", 0) + fl.get("posts", 0) + len(web)
     if total_posts == 0:
-        tk.fail("not_found", f"#{tag} icin hicbir kaynaktan veri bulunamadi (Web/Bluesky/Mastodon/Flickr/Instagram)")
+        tk.fail("not_found", f"#{tag} : no data from any source (Web/Bluesky/Mastodon/Flickr/Instagram)")
 
     # birlestir
     cohash = (Counter(ig.get("cohash") or {}) + Counter(bs.get("cohash") or {})
@@ -305,4 +305,4 @@ if __name__ == "__main__":
     except tk.HttpError as e:
         tk.fail("rate_limited" if e.status in (429, 503) else "error", f"Hashtag: {e}")
     except Exception as e:  # noqa: BLE001
-        tk.fail("error", f"Hashtag araci beklenmedik hata: {e}")
+        tk.fail("error", f"Hashtag tool: unexpected error: {e}")

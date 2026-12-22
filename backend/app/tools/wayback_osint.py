@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Wayback Machine OSINT — bir URL / alan adi / profil sayfasinin arsiv gecmisi.
+Wayback Machine OSINT — bir URL / domain / profil sayfasinin arsiv gecmisi.
 Ilk, orta ve son arsiv kopyasindan e-posta, sosyal hesap ve dis baglantilar cikarilir
 (silinmis profiller ve degismis bio'lar icin).
 
@@ -86,7 +86,7 @@ def main() -> None:
     args = ap.parse_args()
     n = normalize(args.target)
     if not n:
-        tk.fail("not_found", f"Gecersiz URL / alan adi: {args.target}")
+        tk.fail("not_found", f"Invalid URL / domain: {args.target}")
     target, is_domain = n
 
     try:
@@ -98,7 +98,7 @@ def main() -> None:
         tk.fail("rate_limited" if e.status in (429, 503) else "error", f"Wayback CDX: {e}")
 
     if not rows and not urls:
-        tk.fail("not_found", f"Wayback Machine'de arsiv kaydi yok: {target}")
+        tk.fail("not_found", f"No Wayback Machine captures for: {target}")
 
     years, status, mimes, digests = Counter(), Counter(), Counter(), set()
     for r in rows:

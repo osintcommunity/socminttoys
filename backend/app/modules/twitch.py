@@ -23,13 +23,13 @@ class TwitchAdapter(PlatformAdapter):
     def classify(self, raw: str) -> tuple[str, str]:
         t = (raw or "").strip()
         if not t:
-            raise ValueError("Bos input")
+            raise ValueError("Empty input")
         m = re.search(r"twitch\.tv/([^/?#\s]+)", t, re.I)
         if m:
             t = m.group(1)
         t = t.strip("/").lstrip("@").lower()
         if not re.match(r"^[a-z0-9_]{3,25}$", t):
-            raise ValueError(f"Gecersiz Twitch kullanici adi: {raw}")
+            raise ValueError(f"Invalid Twitch username: {raw}")
         return ("username", t)
 
     async def scan(self, target_type: str, value: str) -> dict[str, Any]:

@@ -201,4 +201,4 @@ if FRONTEND_DIR.exists():
 else:  # pragma: no cover
     @app.get("/", include_in_schema=False)
     async def index_missing():
-        return JSONResponse({"service": "SOCMINT Toys", "docs": "/docs", "ui": "frontend/ bulunamadi"})
+        return JSONResponse({"service": "SOCMINT Toys", "docs": "/docs", "ui": "frontend/ not found"})
