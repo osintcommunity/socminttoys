@@ -57,7 +57,8 @@ def main() -> None:
     them = [u for u in ((data or {}).get("them") or []) if u]
     st = (data or {}).get("status") or {}
     if not them:
-        tk.fail("not_found", f"Keybase user not found ({field}={value}): {st.get('desc') or st.get('name') or ''}".strip())
+        detail = st.get('desc') or st.get('name') or ''
+        tk.fail("not_found", f"Keybase user not found: {value}" + (f" ({detail})" if detail and detail.upper() != "OK" else ""))
     u = them[0]
 
     basics = u.get("basics") or {}
