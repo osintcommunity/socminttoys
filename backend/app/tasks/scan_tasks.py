@@ -15,6 +15,7 @@ import json
 import math
 import logging
 import os
+import re
 import time
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -156,6 +157,12 @@ def tool_fingerprint(adapter) -> dict[str, Any]:
         return {"tool": adapter.script, "tool_sha256": None}
 
 
+def _clean_tool_msg(msg: str) -> str:
+    """'Tool crashed exit=2: X not found ...\nERROR: ...' -> 'X not found ...'"""
+    m = re.sub(r"^Tool crashed exit=\d+:\s*", "", msg.strip())
+    return m.splitlines()[0].strip() if m else msg
+
+
 def _classify_error(e: Exception) -> tuple[TargetStatus, str]:
     msg = str(e)
     low = msg.lower()
@@ -170,7 +177,7 @@ def _classify_error(e: Exception) -> tuple[TargetStatus, str]:
             return TargetStatus.RATE_LIMITED, msg
         # Snapchat tool'u bulunamayan hesapta exit=2 + "not found" doner
         if "not found" in low or ("exit=2" in low and "usage:" not in low and "error: argument" not in low):
-            return TargetStatus.NOT_FOUND, msg
+            return TargetStatus.NOT_FOUND, _clean_tool_msg(msg)
         return TargetStatus.ERROR, msg
     return TargetStatus.ERROR, f"{type(e).__name__}: {msg}"
 
