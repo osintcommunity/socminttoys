@@ -1,0 +1,17 @@
+# Optional: single service with Docker. No Redis, Celery or nginx needed.
+services:
+  socminttoys:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - SOCMINT_DATA_DIR=/data
+      - CASES_DB_PATH=/data/cases.db
+    volumes:
+      - socminttoys_data:/data
+    restart: unless-stopped
+volumes:
+  socminttoys_data:
